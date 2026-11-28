@@ -52,13 +52,14 @@ const wstring TARGET_PROCESS_NAME = L"SeewoServiceAssistant";
 const wstring TARGET_WINDOW_TITLE = L"希沃管家";
 const wstring TARGET_WINDOW_CLASS = L"Chrome_WidgetWin_0";
 
-const fs::path SEEN_SIZES_FILE = L"HugoWndSeenSizes.txt";
-const fs::path BLOCKED_SIZES_FILE = L"HugoWndBlockedSizes.txt";
-const fs::path SCREENSHOT_DIR = L"HugoWndScreenshots";
-const fs::path LOG_FILE = L"HugoWndRec.log";
+const fs::path SEEN_SIZES_FILE = GetCurrentProcessFSDir() / L"HugoWndSeenSizes.txt";
+const fs::path BLOCKED_SIZES_FILE = GetCurrentProcessFSDir() / L"HugoWndBlockedSizes.txt";
+const fs::path SCREENSHOT_DIR = GetCurrentProcessFSDir() / L"HugoWndScreenshots";
+const fs::path LOG_FILE = GetCurrentProcessFSDir() / L"HugoWndRec.log";
 const wstring SCREENSHOT_EXT = L"bmp";
 
 const int SCAN_INTERVAL_MS = 1000;
+const int CAPTURE_STABLE_DELAY_MS = 2000;   // 后台自动截图前等待窗口稳定的毫秒数
 
 struct WindowInfo
 {
@@ -232,10 +233,15 @@ void ScanWorker()
 				SaveSizeSet(SEEN_SIZES_FILE, snapshot);
 			}
 
-			// 截图（在锁外执行，避免阻塞）
+			// 后台自动截图：先等待窗口稳定，再截图
 			if (!toCapture.empty()) {
 				error_code ec;
 				fs::create_directories(SCREENSHOT_DIR, ec);
+
+				for (int i = 0; i < CAPTURE_STABLE_DELAY_MS / 100 && g_running.load(); ++i) {
+					this_thread::sleep_for(chrono::milliseconds(100));
+				}
+
 				for (auto& t : toCapture) {
 					if (!IsWindow(t.hwnd)) continue;
 					if (CaptureWindowToBmp(t.hwnd, t.path)) {
@@ -269,6 +275,7 @@ void ShowHeader()
 	PrintLine(L"==============================================================");
 }
 
+// 用户手动截图：立即执行，不等待窗口稳定
 bool CaptureSizeNow(const wstring& sizeKey, const fs::path& path)
 {
 	HWND hwnd = nullptr;
@@ -278,7 +285,8 @@ bool CaptureSizeNow(const wstring& sizeKey, const fs::path& path)
 			if (w.sizeKey == sizeKey) { hwnd = w.hwnd; break; }
 		}
 	}
-	if (!hwnd) return false;
+	if (!hwnd || !IsWindow(hwnd)) return false;
+
 	error_code ec;
 	fs::create_directories(SCREENSHOT_DIR, ec);
 	return CaptureWindowToBmp(hwnd, path);
@@ -371,7 +379,7 @@ void ManageSizesMenu()
 		PrintLine(L"--------------------------------------------------------------");
 		PrintLine(L"  命令（命令 + 编号，如 v1）:");
 		PrintLine(L"    v<N>  查看/打开截图");
-		PrintLine(L"    s<N>  立即重新截图");
+		PrintLine(L"    s<N>  立即重新截图（无窗口时删除旧截图）");
 		PrintLine(L"    b<N>  加入拦截（关闭并禁止再显示）");
 		PrintLine(L"    u<N>  移除拦截（允许再次显示）");
 		PrintLine(L"    d<N>  删除截图文件");
@@ -391,7 +399,7 @@ void ManageSizesMenu()
 			continue;
 		}
 		int idx = stoi(numPart);
-		if (idx < 1 || idx > (int)allSizes.size()) {
+		if (idx < 1 || idx >(int)allSizes.size()) {
 			PrintLine(L"  编号超出范围。");
 			this_thread::sleep_for(chrono::milliseconds(1200));
 			continue;
@@ -425,13 +433,25 @@ void ManageSizesMenu()
 			}
 			break;
 		}
-		case L's': {   // 立即截图
+		case L's': {   // 立即重新截图
 			if (CaptureSizeNow(sk, shot)) {
 				PrintLine(L"  已保存截图：" + shot.wstring());
 				OpenFile(shot);
 			}
 			else {
-				PrintLine(L"  当前没有该尺寸的活跃窗口，无法截图。");
+				if (hasShot) {
+					if (fs::remove(shot, ec)) {
+						PrintLine(L"  当前没有该尺寸的活跃窗口。");
+						PrintLine(L"  已删除旧截图，下次该尺寸窗口出现时将自动重新截图。");
+					}
+					else {
+						PrintLine(L"  当前没有该尺寸的活跃窗口，且删除旧截图失败。");
+					}
+				}
+				else {
+					PrintLine(L"  当前没有该尺寸的活跃窗口，也没有旧截图。");
+					PrintLine(L"  下次该尺寸窗口出现时将自动截图。");
+				}
 			}
 			this_thread::sleep_for(chrono::milliseconds(800));
 			break;
@@ -542,10 +562,10 @@ void MainMenu()
 		wstring choice = ReadLine();
 		system("cls");
 		if (choice.empty()) continue;
-		if (choice == L"1")             ManageSizesMenu();
-		else if (choice == L"2")        ShowCurrentWindows();
-		else if (choice == L"3")        ShowLogTail();
-		else if (choice == L"0")        { g_running.store(false); return; }
+		if (choice == L"1") ManageSizesMenu();
+		else if (choice == L"2") ShowCurrentWindows();
+		else if (choice == L"3") ShowLogTail();
+		else if (choice == L"0") { g_running.store(false); return; }
 		system("cls");
 	}
 }

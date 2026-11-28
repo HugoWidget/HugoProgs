@@ -21,17 +21,17 @@ HugoInjector 是基于 C++ 开发的 Windows 平台 DLL 注入/卸载工具，�
 
 ```text
 HugoInjector.exe <DLL路径> <目标进程名>               注入并监视目标进程
-HugoInjector.exe -inject <DLL路径> <目标进程名>       同上（显式指定 -inject）
-HugoInjector.exe -uninject <DLL路径> <目标进程名>     从所有匹配进程中卸载 DLL
-HugoInjector.exe --help, -h, /?                      显示帮助
+HugoInjector.exe --inject <DLL路径> <目标进程名>      同上（显式指定 inject）
+HugoInjector.exe --uninject <DLL路径> <目标进程名>    从所有匹配进程中卸载 DLL
+HugoInjector.exe --help, -h, /?                    显示帮助
 ```
 
 示例：
 
 ```bat
 HugoInjector.exe C:\test.dll notepad.exe
-HugoInjector.exe -inject C:\test.dll notepad.exe
-HugoInjector.exe -uninject C:\test.dll notepad.exe
+HugoInjector.exe --inject C:\test.dll notepad.exe
+HugoInjector.exe --uninject C:\test.dll notepad.exe
 ```
 
 参数不足时输出用法并返回非 0；参数错误时同样输出用法提示。

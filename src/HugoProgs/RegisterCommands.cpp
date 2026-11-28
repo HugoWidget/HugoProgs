@@ -694,12 +694,15 @@ void registerObject(ConsoleMenu& menu)
 
 		launchMenu.addCommand(L"uninst", L"卸载希沃管家", [](ConsoleMenu& menu, Args) {
 			bool closeFileProtection = AskYesNo(L"是否需要关闭文件保护？[Y/n]", true);
-			if(closeFileProtection) {
+			if (closeFileProtection) {
 				menu.execute(L"fprotect/disable", false);
+				wcout << L"等待三秒以保证文件保护解除......\n";
+				Sleep(3000);
 			}
 			wstring progPath = GetExternalProgramPath(L"HugoInstaller.exe");
 			if (!progPath.empty())
 				ExecuteProgramInCurrentConsole(progPath, L"--uninstall");
+			wcout << L"命令执行完成，若失败请重新尝试。\n";
 			});
 		launchMenu.addCommand(L"lt.hlp", L"LaunchTool 帮助", [](ConsoleMenu&, Args) {
 			wstring launchPath = GetExternalProgramPath(L"HugoLaunchTool.exe");
@@ -737,7 +740,7 @@ void registerObject(ConsoleMenu& menu)
 	auto& lockMenu = menu.addSubmenu(L"lock", L"希沃锁屏工具");
 	{
 		lockMenu.addCommand(L"info", L"说明", [=](ConsoleMenu&, Args) {
-			wcout << L"这些工具不适合在此调用，使用方式详见帮助文档。";
+			wcout << L"这些工具不适合在此调用，使用方式详见帮助文档。\n";
 			});
 		lockMenu.addCommand(L"hlp", L"HugoLock 帮助", [](ConsoleMenu&, Args) {
 			wstring progPath = GetExternalProgramPath(L"32-bit\\HugoLock.exe");

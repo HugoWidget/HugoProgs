@@ -87,9 +87,9 @@ void PrintHelp(const wstring& programName)
 {
 	wcout << L"用法: " << programName << L" [选项]\n"
 		<< L"选项:\n"
-		<< L"  --enable, -enable    开启文件保护驱动\n"
-		<< L"  --disable, -disable  关闭文件保护驱动\n"
-		<< L"  --help, -h           显示此帮助\n"
+		<< L"  --enable   开启文件保护驱动\n"
+		<< L"  --disable  关闭文件保护驱动\n"
+		<< L"  --help, -h 显示此帮助\n"
 		<< L"无参数则进入交互菜单\n";
 }
 
@@ -106,7 +106,7 @@ int wmain(int argc, wchar_t* argv[])
 	bool parseOk = (argc <= 1) || parser.parse(cmdLine);
 
 	if (parseOk && argc > 1 &&
-		(parser.hasCommand(L"help") || parser.hasCommand(L"-h"))) {
+		(parser.hasCommand(L"help") || parser.hasCommand(L"h"))) {
 		PrintHelp(GetCurrentProcessName());
 		return 0;
 	}
@@ -125,11 +125,11 @@ int wmain(int argc, wchar_t* argv[])
 				return 1;
 			}
 
-			if (parser.hasCommand(L"enable") || parser.hasCommand(L"-enable")) {
+			if (parser.hasCommand(L"enable")) {
 				bool result = ExecuteDriverServiceOp(true);
 				return result ? 0 : 1;
 			}
-			if (parser.hasCommand(L"disable") || parser.hasCommand(L"-disable")) {
+			if (parser.hasCommand(L"disable")) {
 				bool result = ExecuteDriverServiceOp(false);
 				return result ? 0 : 1;
 			}

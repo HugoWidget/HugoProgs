@@ -20,9 +20,15 @@ HugoProtect 是基于 C++ 开发的 Windows 平台文件保护管理工具，核
 ### 1. 命令行模式（推荐）
 直接通过命令行参数指定操作，无需交互，执行完成后直接返回退出码（0 成功，1 失败）：
 #### 开启文件保护
-HugoProtect.exe -enable
+```cmd
+HugoProtect.exe --enable
+```
+
 #### 关闭文件保护
-HugoProtect.exe -disable
+
+```cmd
+HugoProtect.exe --disable
+```
 
 ### 2. 交互式模式
 无参数运行程序，进入可视化交互流程

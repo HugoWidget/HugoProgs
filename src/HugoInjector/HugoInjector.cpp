@@ -28,8 +28,8 @@ static void PrintUsage(std::wostream& os)
 {
 	os << L"用法:\n"
 		<< L"  HugoInjector.exe <DLL路径> <目标进程名>              注入并监视目标进程\n"
-		<< L"  HugoInjector.exe -inject <DLL路径> <目标进程名>      同上（显式指定 -inject）\n"
-		<< L"  HugoInjector.exe -uninject <DLL路径> <目标进程名>    从所有目标进程中卸载 DLL\n"
+		<< L"  HugoInjector.exe --inject <DLL路径> <目标进程名>     同上（显式指定 inject）\n"
+		<< L"  HugoInjector.exe --uninject <DLL路径> <目标进程名>   从所有目标进程中卸载 DLL\n"
 		<< L"  HugoInjector.exe --help, -h, /?                      显示此帮助信息\n";
 }
 
@@ -80,7 +80,7 @@ int wmain(int argc, wchar_t* argv[])
 		std::vector<std::wstring> posParams = parser.getParams(L"");
 
 		if (parser.hasCommand(L"uninject") && parser.hasCommand(L"inject"))
-			return paramError(L"参数错误：不能同时指定 -inject 和 -uninject");
+			return paramError(L"参数错误：不能同时指定 inject 和 uninject");
 
 		if (parser.hasCommand(L"uninject"))
 		{

@@ -62,7 +62,7 @@ HugoFreezeFile.exe
 
 ## 日志
 
-运行日志写入程序目录下的 `HugoFreezeFile.log`，记录启动、默认配置读取、打开/保存结果以及失败原因。
+运行日志写入程序目录下的 `HugoFreezeFile.log`。
 
 ## 许可证
 
